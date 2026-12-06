@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101522">
-<title>Fortnite Sprite Tracker</title>
+<title>Fortnite Infinite • Sprite Tracker</title>
 <style>
 :root{color-scheme:dark;--bg:#101522;--panel:#1a2233;--panel2:#222d42;--line:#34415a;--text:#f3f6ff;--muted:#9ba9c2;--blue:#65a7ff;--green:#43d69a}
 *{box-sizing:border-box}body{margin:0;padding:20px;padding-bottom:calc(25px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
@@ -21,7 +21,7 @@
 </head>
 <body>
 <div class="container">
-<header><h1>🎮 Fortnite Sprite Tracker</h1><div class="subtitle">Treasure Hunters • Track your complete Sprite collection</div></header>
+<header><h1>🎮 Fortnite Infinite • Sprite Tracker</h1><div class="subtitle">Treasure Hunters • Track your complete Sprite collection</div></header>
 <section class="stats">
 <div class="stat"><span>TOTAL</span><b id="total">59</b><div class="progress"><div id="totalBar"></div></div></div>
 <div class="stat"><span>OWNED</span><b id="ownedCount">0/59</b><div class="progress"><div id="ownedBar"></div></div></div>
@@ -29,7 +29,7 @@
 <div class="stat"><span>FOUND</span><b id="foundCount">0/59</b><div class="progress"><div id="foundBar"></div></div></div>
 <div class="stat"><span>WON WITH</span><b id="wonCount">0/59</b><div class="progress"><div id="wonBar"></div></div></div>
 </section>
-<nav class="tabs" id="tabs"><button class="tab active" data-tab="all">Overview</button><button class="tab" data-tab="owned">Owned</button><button class="tab" data-tab="mastered">Mastered</button><button class="tab" data-tab="found">Found</button><button class="tab" data-tab="won">Won With</button></nav>
+<nav class="tabs" id="seasons"></nav><nav class="tabs" id="tabs"><button class="tab active" data-tab="all">Overview</button><button class="tab" data-tab="owned">Owned</button><button class="tab" data-tab="mastered">Mastered</button><button class="tab" data-tab="found">Found</button><button class="tab" data-tab="won">Won With</button></nav>
 <section class="controls"><input id="search" type="search" placeholder="Search Sprites..."><select id="rarity"><option value="All">All Rarities</option><option value="Rare">Rare</option><option value="Epic">Epic</option><option value="Legendary">Legendary</option><option value="Mythic">Mythic</option></select><select id="variant"><option value="All">All Variants</option><option value="Normal">Normal</option><option value="Fortune">Fortune</option><option value="Cursed">Cursed</option><option value="Gold">Gold</option></select></section>
 <div class="view-filters" id="viewFilters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="remaining">Remaining</button><button class="filter" data-filter="completed">Completed</button></div>
 <main class="cards" id="cards"></main>
@@ -77,8 +77,8 @@ const newSpriteImages={
  "sir-oscar-the-second-Cursed":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_WhiteTiger_Cursed_L.webp",
  "sir-oscar-the-second-Gold":"https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_WhiteTiger_LiquidGold_L.webp"
 };
-const labels={owned:"Owned",mastered:"Mastered",found:"Found in Island",won:"Won With"};
-const STORAGE_KEY="fortniteSpriteTracker35";
+const labels={owned:"Owned",mastered:"Mastered",found:"Found on Island",won:"Won With"};
+const STORAGE_KEY="fortniteAllSeasonsTracker1";
 const sprites=[];
 base.forEach((item,index)=>{
  const [name,rarity,slug,count]=item;
@@ -87,25 +87,72 @@ base.forEach((item,index)=>{
   sprites.push({id:index+"-"+variant,name,rarity,slug,variant,image:newSpriteImages[imageKey]||"https://www.fortnitetools.com/images/sprites/"+variantPrefix[variant]+slug+"-sprite.webp"});
  });
 });
+const seasonNames=["All Seasons","Infinite Season 1","Treasure Hunters","Override","Runners"];
+sprites.forEach(s=>s.season=seasonNames[2]);
+function add(name,variant,season){const slug=name.toLowerCase().replace(/[^a-z0-9 -]/g,"").replace(/ +/g,"-");sprites.push({id:season+":"+slug+":"+variant,name,variant,season,rarity:"Unknown",image:"https://www.fortnitetools.com/images/sprites/"+(variant==="Normal"?"":variant.toLowerCase().replace(/ /g,"-")+"-")+slug+"-sprite.webp"});}
+for(const n of ["Nox","Specks","Stitchup","Fixem","Burdie","Durrry","Maddival","Cammo","Dirk","Fin"])for(const v of ["Normal","Infinite"])add(n,v,seasonNames[1]);
+add("Nox","Out of Time",seasonNames[1]);
+// Keep all Nox forms together.
+const outOfTimeNox=sprites.pop();
+sprites.splice(sprites.findIndex(s=>s.name==="Nox"&&s.variant==="Infinite")+1,0,outOfTimeNox);
+const returning={Water:["Normal","Gold","Quack","Gummy","Galaxy","Gem","Holofoil"],Ghost:["Normal","Gold","Gummy","Galaxy","Holofoil"],"Peeky Peely":["Normal","Gold","Gummy","Galaxy","Holofoil"]};
+for(const [n,forms] of Object.entries(returning))for(const form of forms){
+ const v=form==="Normal"?"Unvaulted":"Unvaulted "+form;
+ add(n,v,seasonNames[1]);const sp=sprites[sprites.length-1];
+ const family=n==="Peeky Peely"?"peely":n.toLowerCase();
+ const suffix=form==="Normal"?"normal":form.toLowerCase();
+ sp.image="https://sprite.locker/spritelocker/sprites/"+family+"_"+suffix+".webp";
+ sp.alternates=["https://fortnitesprite.com/sprites/"+(form==="Normal"?"":suffix+"-")+family+"-sprite.png","https://www.fortnite-sprites.com/sprites/"+family+"_"+suffix+".png","https://addi.yt/api/sprites/img/"+(form==="Normal"?"normal":suffix)+"_"+family];
+ if(n==="Water"&&form==="Galaxy")sp.image="https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Water_Galaxy_ui_L.webp";
+ if(n==="Peeky Peely"&&form==="Holofoil")sp.image="https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Peely_Holofoil_ui_L.webp";
+ if(n==="Ghost"&&form==="Gummy")sp.image="https://fortnitesprite.com/sprites/gummy-ghost-sprite.png";
+ if(n==="Ghost"&&form==="Holofoil")sp.image="https://addi.yt/api/sprites/img/holofoil_ghost";
+ if(n==="Peeky Peely"&&form==="Galaxy")sp.image="https://img.spritecatch.com/sprites/peely/galaxy-f6c5aae6.png";
+}
+for(const n of ["Jonesy","Adventure","Bush","Sonic","Tails","Shadow","8-Bit","Jackrabbit","Crown","Killswitch","Klombo","Overshield","Pond","X-Ray","Onigiri","Storm Scout","Blinky","Dumpster Dive","Birthday","Crash Bandicoot","Morgana","Spooky Dash","The Deer","Vampire","Honey","One Wish Willow"]){for(const v of ["Normal","Gold","Cheat Master","Loot Hacker","Bounty Hunter","Trick or Treat"])add(n,v,seasonNames[3]);if(["Jonesy","Adventure","Bush","Klombo","Spooky Dash"].includes(n))add(n,"Quack",seasonNames[3]);}add("Mega Man","Normal",seasonNames[3]);
+const runners={Air:"Gold,Gummy,Galaxy,Holofoil",Water:"Gummy,Galaxy,Gold,Holofoil,Gem,Quack",Earth:"Gummy,Galaxy,Gold,Cube,Gem,Quack",Fire:"Gummy,Galaxy,Gold,Holofoil,Cube,Quack",Duck:"Gem,Gummy,Galaxy,Gold",Ghost:"Gummy,Galaxy,Gold,Holofoil",Dream:"Gummy,Galaxy,Gold,Cube",Punk:"Gummy,Galaxy,Gold,Cube",Demon:"Gem,Gummy,Galaxy,Gold",King:"Gummy,Galaxy,Gold,Holofoil",Grim:"Cube,Gem,Gummy,Galaxy,Gold,Holofoil","Zero Point":"Holofoil,Gummy,Galaxy,Gold,Gem,Cube,Quack",Fishy:"Gold,Cube,Galaxy,Gummy",Boss:"Gold,Gummy,Galaxy,Cube",Seven:"Gummy,Galaxy,Gold,Holofoil",Striker:"Gummy,Galaxy,Gold,Holofoil",Aura:"Gummy,Galaxy,Gem,Gold",Batman:"Gummy,Cube,Galaxy,Gold,Holofoil","Lootin' Llama":"Gold,Gummy,Galaxy,Gem","Peeky Peely":"Gummy,Galaxy,Gold,Holofoil","Burnt Peanut":"",Pollo:"","John Wick":"","Vini Jr.":"",Ironmouse:""};
+for(const [n,vs] of Object.entries(runners)){add(n,"Normal",seasonNames[4]);for(const v of vs.split(",").filter(Boolean))add(n,v,seasonNames[4]);}
+
+const repairedImages={"Lootin' Llama|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_ui_L.webp", "Lootin' Llama|Gold": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Gold_ui_L.webp", "Lootin' Llama|Gummy": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Candy_ui_L.webp", "Lootin' Llama|Galaxy": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Galaxy_ui_L.webp", "Lootin' Llama|Gem": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Gem_ui_L.webp", "Burnt Peanut|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_BurntPeanut_ui_L.webp"};
+for(const sp of sprites){const key=sp.name+"|"+sp.variant;if(repairedImages[key])sp.image=repairedImages[key];else if(sp.variant==="Cheat Master"&&["X-Ray","Onigiri","The Deer","Vampire","Honey","One Wish Willow"].includes(sp.name)){sp.alternates=[sp.image];sp.image=sp.image.replace("cheat-master-","cheatmaster-");}}
+let activeSeason=seasonNames[1];
 let data={},activeTab="all",activeFilter="all";
 const $=id=>document.getElementById(id);
+const linkedSprites=new Map();
+for(const sp of sprites.filter(s=>s.variant.startsWith("Unvaulted"))){
+ const originalVariant=sp.variant.slice("Unvaulted".length).trim()||"Normal";
+ const original=sprites.find(s=>s.season!==seasonNames[1]&&s.name===sp.name&&s.variant===originalVariant);
+ if(original){linkedSprites.set(sp.id,original.id);linkedSprites.set(original.id,sp.id);}
+}
+function reconcileLinked(){
+ for(const [id,other] of linkedSprites){
+  for(const key of ["owned","mastered"]){const value=!!(data[id][key]||data[other][key]);data[id][key]=data[other][key]=value;}
+ }
+}
+function setProgress(id,key,value){
+ data[id][key]=value;
+ if((key==="owned"||key==="mastered")&&linkedSprites.has(id))data[linkedSprites.get(id)][key]=value;
+}
 function loadData(){
  try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");data=saved&&typeof saved==="object"?saved:{};}catch(e){data={};}
  sprites.forEach(sprite=>{const old=data[sprite.id];data[sprite.id]={owned:!!(old&&old.owned),mastered:!!(old&&old.mastered),found:!!(old&&old.found),won:!!(old&&old.won)};});
 }
 function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){alert("Could not save progress in this browser.");}}
+function applicable(sprite,key){if((key==="found"||key==="won")&&(sprite.season===seasonNames[3]||sprite.season===seasonNames[4]))return false;return !(key==="found"&&sprite.variant.startsWith("Unvaulted"));}
 function updateStats(){
- const total=sprites.length;$("total").textContent=total;$("totalBar").style.width="100%";
- Object.keys(labels).forEach(key=>{const count=sprites.filter(s=>data[s.id]&&data[s.id][key]).length;$(key+"Count").textContent=count+"/"+total;$(key+"Bar").style.width=(count/total*100)+"%";});
+ const pool=sprites.filter(s=>activeSeason===seasonNames[0]||s.season===activeSeason);const total=pool.length;$("total").textContent=total;$("totalBar").style.width="100%";
+ Object.keys(labels).forEach(key=>{const eligible=pool.filter(s=>applicable(s,key));const count=eligible.filter(s=>data[s.id]&&data[s.id][key]).length;$(key+"Count").textContent=eligible.length?count+"/"+eligible.length:"N/A";$(key+"Bar").style.width=(eligible.length?count/eligible.length*100:0)+"%";});
 }
-function isComplete(sprite){return Object.keys(labels).every(k=>data[sprite.id][k]);}
+function isComplete(sprite){return Object.keys(labels).every(k=>!applicable(sprite,k)||data[sprite.id][k]);}
 function render(){
  const search=$("search").value.toLowerCase().trim(),rarity=$("rarity").value,variant=$("variant").value;
  const visible=sprites.filter(sprite=>{
   const d=data[sprite.id];
-  if(search&&!(sprite.name+" "+sprite.variant).toLowerCase().includes(search))return false;
+  if(activeTab!=="all"&&!applicable(sprite,activeTab))return false;
+  if(activeSeason!==seasonNames[0]&&sprite.season!==activeSeason)return false;
+  if(search&&!((sprite.variant+" "+sprite.name+" "+sprite.variant).toLowerCase().includes(search)))return false;
   if(rarity!=="All"&&sprite.rarity!==rarity)return false;
-  if(variant!=="All"&&sprite.variant!==variant)return false;
+  if(variant!=="All"&&sprite.variant!==variant&&!(variant==="Unvaulted"&&sprite.variant.startsWith("Unvaulted")))return false;
   // Correct filter logic: do not remove unchecked entries before Remaining is evaluated.
   if(activeTab==="all"){
    if(activeFilter==="completed"&&!isComplete(sprite))return false;
@@ -113,7 +160,7 @@ function render(){
   }else{
    if(activeFilter==="completed"&&!d[activeTab])return false;
    if(activeFilter==="remaining"&&d[activeTab])return false;
-   if(activeFilter==="all"&&!d[activeTab])return false;
+   
   }
   return true;
  });
@@ -122,29 +169,33 @@ function render(){
  visible.forEach(sprite=>{
   const d=data[sprite.id],card=document.createElement("article");card.className="sprite-card";
   const top=document.createElement("div");top.className="sprite-top";
-  const img=document.createElement("img");img.className="sprite-image";img.src=sprite.image;img.alt=sprite.name+" "+sprite.variant;img.loading="lazy";
-  img.onerror=function(){const fallback=document.createElement("div");fallback.className="image-fallback";fallback.textContent="Image unavailable";this.replaceWith(fallback);};
-  const info=document.createElement("div"),name=document.createElement("div");name.className="sprite-name";name.textContent=sprite.name;
-  const variantText=document.createElement("div");variantText.className="sprite-variant";variantText.textContent=sprite.variant;
+  const img=document.createElement("img");img.className="sprite-image";img.src=({"Nox|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_L.webp", "Nox|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_Infinite_L.webp", "Specks|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Owl_L.webp", "Specks|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Owl_Infinite_L.webp", "Stitchup|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Dr_L.webp", "Stitchup|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Dr_Infinite_L.webp", "Fixem|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Motorhead_L.webp", "Fixem|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Motorhead_Infinite_L.webp", "Burdie|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Burdee_L.webp", "Burdie|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Burdee_Infinite_L.webp", "Durrry|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Durr_L.webp", "Durrry|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Durr_Infinite_L.webp", "Maddival|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Knight_L.webp", "Maddival|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Knight_Infinite_L.webp", "Cammo|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Commando_L.webp", "Cammo|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Commando_Infinite_L.webp", "Dirk|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Assassin_L.webp", "Dirk|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Assassin_Infinite_L.webp", "Fin|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Infinity_L.webp", "Fin|Infinite": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Infinity_Infinite_L.webp", "Nox|Out of Time": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Nox_Special_L.webp"})[sprite.name+"|"+sprite.variant]||sprite.image;img.alt=sprite.variant==="Normal"?sprite.name:sprite.variant+" "+sprite.name;img.loading="lazy";
+  let attempt=0;img.onerror=function(){if(sprite.alternates&&attempt<sprite.alternates.length){this.src=sprite.alternates[attempt++];return;}const fallback=document.createElement("div");fallback.className="image-fallback";fallback.textContent="Image unavailable";this.replaceWith(fallback);};
+  const info=document.createElement("div"),name=document.createElement("div");name.className="sprite-name";name.textContent=sprite.variant==="Normal"?sprite.name:sprite.variant+" "+sprite.name;
+  const variantText=document.createElement("div");variantText.className="sprite-variant";variantText.textContent=sprite.variant==="Normal"?sprite.season:sprite.variant+" · "+sprite.season;
   const rarityTag=document.createElement("span");rarityTag.className="rarity "+sprite.rarity;rarityTag.textContent=sprite.rarity;
   info.append(name,variantText,rarityTag);top.append(img,info);card.append(top);
   const checks=document.createElement("div");checks.className="checks";
   Object.keys(labels).forEach(key=>{
+   if(!applicable(sprite,key))return;
    const label=document.createElement("label");label.className="check";
-   const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=!!d[key];
-   checkbox.addEventListener("change",()=>{data[sprite.id][key]=checkbox.checked;saveData();updateStats();render();});
-   const text=document.createElement("span");text.textContent=labels[key];label.append(checkbox,text);checks.append(label);
+   const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=applicable(sprite,key)&&!!d[key];checkbox.disabled=!applicable(sprite,key);
+   checkbox.addEventListener("change",()=>{setProgress(sprite.id,key,checkbox.checked);saveData();updateStats();render();});
+   const text=document.createElement("span");text.textContent=labels[key]+(applicable(sprite,key)?"":" (N/A)");label.append(checkbox,text);checks.append(label);
   });
   card.append(checks);$("cards").append(card);
  });
 }
+for(const season of seasonNames){const b=document.createElement("button");b.className="tab";b.textContent=season;b.classList.toggle("active",season===activeSeason);b.onclick=()=>{activeSeason=season;document.querySelectorAll("#seasons button").forEach(x=>x.classList.toggle("active",x===b));updateStats();render();};document.getElementById("seasons").append(b);}
+for(const v of [...new Set(sprites.map(s=>s.variant))])if(!Array.from(document.getElementById("variant").options).some(o=>o.value===v))document.getElementById("variant").add(new Option(v,v));
+document.getElementById("rarity").add(new Option("Unknown","Unknown"));
 function setTab(tab){
  activeTab=tab;activeFilter="all";
- document.querySelectorAll(".tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
+ document.querySelectorAll("#tabs .tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===tab));
  document.querySelectorAll(".filter").forEach(button=>button.classList.toggle("active",button.dataset.filter==="all"));
  render();
 }
-document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>setTab(button.dataset.tab)));
+document.querySelectorAll("#tabs .tab").forEach(button=>button.addEventListener("click",()=>setTab(button.dataset.tab)));
 document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{
  activeFilter=button.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===button));render();
 }));
@@ -161,7 +212,7 @@ $("importFile").addEventListener("change",async event=>{
   const parsed=JSON.parse(await file.text()),imported=parsed.data||parsed;
   if(!imported||typeof imported!=="object")throw new Error("Invalid backup");
   sprites.forEach(sprite=>{const entry=imported[sprite.id];if(entry&&typeof entry==="object")Object.keys(labels).forEach(key=>data[sprite.id][key]=!!entry[key]);});
-  saveData();updateStats();render();alert("Backup imported successfully!");
+  reconcileLinked();saveData();updateStats();render();alert("Backup imported successfully!");
  }catch(e){alert("That backup file could not be imported.");}
  event.target.value="";
 });
@@ -170,7 +221,7 @@ $("resetBtn").addEventListener("click",()=>{
  sprites.forEach(sprite=>data[sprite.id]={owned:false,mastered:false,found:false,won:false});
  saveData();updateStats();render();
 });
-loadData();updateStats();render();
+loadData();reconcileLinked();saveData();updateStats();render();
 </script>
 </body>
 </html>
