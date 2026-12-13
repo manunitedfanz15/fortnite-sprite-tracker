@@ -95,7 +95,7 @@ add("Nox","Out of Time",seasonNames[1]);
 // Keep all Nox forms together.
 const outOfTimeNox=sprites.pop();
 sprites.splice(sprites.findIndex(s=>s.name==="Nox"&&s.variant==="Infinite")+1,0,outOfTimeNox);
-const returning={Water:["Normal","Gold","Quack","Gummy","Galaxy","Gem","Holofoil"],Ghost:["Normal","Gold","Gummy","Galaxy","Holofoil"],"Peeky Peely":["Normal","Gold","Gummy","Galaxy","Holofoil"]};
+const returning={Air:["Normal","Gold","Gummy","Galaxy","Holofoil"],Seven:["Normal","Gold","Gummy","Galaxy","Holofoil"],Aura:["Normal","Gold","Gummy","Galaxy","Gem"],"Zero Point":["Normal","Gold","Gummy","Galaxy","Gem","Holofoil","Cube","Quack"],Water:["Normal","Gold","Quack","Gummy","Galaxy","Gem","Holofoil"],Ghost:["Normal","Gold","Gummy","Galaxy","Holofoil"],"Peeky Peely":["Normal","Gold","Gummy","Galaxy","Holofoil"]};
 for(const [n,forms] of Object.entries(returning))for(const form of forms){
  const v=form==="Normal"?"Unvaulted":"Unvaulted "+form;
  add(n,v,seasonNames[1]);const sp=sprites[sprites.length-1];
@@ -115,6 +115,14 @@ for(const [n,vs] of Object.entries(runners)){add(n,"Normal",seasonNames[4]);for(
 
 const repairedImages={"Lootin' Llama|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_ui_L.webp", "Lootin' Llama|Gold": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Gold_ui_L.webp", "Lootin' Llama|Gummy": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Candy_ui_L.webp", "Lootin' Llama|Galaxy": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Galaxy_ui_L.webp", "Lootin' Llama|Gem": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_Llama_Gem_ui_L.webp", "Burnt Peanut|Normal": "https://fortnite.gg/img/x/sprites/icons/T_Icon_BR_Creature_Sprite_BurntPeanut_ui_L.webp"};
 for(const sp of sprites){const key=sp.name+"|"+sp.variant;if(repairedImages[key])sp.image=repairedImages[key];else if(sp.variant==="Cheat Master"&&["X-Ray","Onigiri","The Deer","Vampire","Honey","One Wish Willow"].includes(sp.name)){sp.alternates=[sp.image];sp.image=sp.image.replace("cheat-master-","cheatmaster-");}}
+// Returning forms use the same artwork as their original Runners variant.
+for(const sp of sprites.filter(s=>s.variant.startsWith("Unvaulted")&&["Air","Seven","Aura","Zero Point"].includes(s.name))){
+ const form=sp.variant.slice("Unvaulted".length).trim()||"Normal";
+ const original=sprites.find(s=>s.season===seasonNames[4]&&s.name===sp.name&&s.variant===form);
+ const previous=[sp.image,...(sp.alternates||[])];
+ if(original){sp.image=original.image;sp.alternates=[...new Set([...(original.alternates||[]),...previous])];}
+ sp.rarity=({Air:"Rare",Seven:"Legendary",Aura:"Epic","Zero Point":"Mythic"})[sp.name];
+}
 let activeSeason=seasonNames[1];
 let data={},activeTab="all",activeFilter="all";
 const $=id=>document.getElementById(id);
