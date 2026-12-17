@@ -90,7 +90,7 @@ base.forEach((item,index)=>{
 const seasonNames=["All Seasons","Infinite Season 1","Treasure Hunters","Override","Runners"];
 sprites.forEach(s=>s.season=seasonNames[2]);
 function add(name,variant,season){const slug=name.toLowerCase().replace(/[^a-z0-9 -]/g,"").replace(/ +/g,"-");sprites.push({id:season+":"+slug+":"+variant,name,variant,season,rarity:"Unknown",image:"https://www.fortnitetools.com/images/sprites/"+(variant==="Normal"?"":variant.toLowerCase().replace(/ /g,"-")+"-")+slug+"-sprite.webp"});}
-for(const n of ["Nox","Specks","Stitchup","Fixem","Burdie","Durrry","Maddival","Cammo","Dirk","Fin"])for(const v of ["Normal","Infinite"])add(n,v,seasonNames[1]);
+for(const n of ["Nox","Specks","Stitchup","Fixem","Burdie","Durrry","Maddival","Cammo","Dirk","Fin","Pepp","Chiri","Glitch","Snowbud"])for(const v of ["Normal","Infinite"])add(n,v,seasonNames[1]);
 add("Nox","Out of Time",seasonNames[1]);
 // Keep all Nox forms together.
 const outOfTimeNox=sprites.pop();
